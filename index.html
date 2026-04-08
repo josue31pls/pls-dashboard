@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PLS Orders</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F0F1F3;--sf:#fff;--sf2:#F8F9FA;--bd:#E5E7EB;--bd2:#D1D5DB;
+  --tx:#0F172A;--tx2:#64748B;--tx3:#94A3B8;
+  --grn:#16A34A;--grn2:#22C55E;--grnb:#F0FDF4;
+  --red:#DC2626;--redb:#FEF2F2;
+  --amb:#D97706;--amb2:#F59E0B;--ambb:#FFFBEB;
+  --blu:#2563EB;--blu2:#3B82F6;--blub:#EFF6FF;
+  --ind:#6366F1;--indb:#EEF2FF;
+  --font:'Inter',sans-serif;--r:10px;--rs:7px
+}
+body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:13px;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+
+/* TOP */
+#top{height:52px;flex-shrink:0;background:var(--sf);border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 18px;gap:0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.logo{width:28px;height:28px;border-radius:7px;background:#0F172A;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;font-weight:800;flex-shrink:0}
+.brand{font-size:13px;font-weight:700;color:var(--tx);margin:0 18px 0 8px;white-space:nowrap}
+.tabs{display:flex;align-items:center;flex:1}
+.tab{padding:0 12px;height:52px;display:flex;align-items:center;font-size:13px;font-weight:500;color:var(--tx2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;gap:4px}
+.tab:hover{color:var(--tx)}.tab.on{color:var(--tx);border-bottom-color:var(--tx);font-weight:600}
+.badge{font-size:9px;font-weight:700;padding:1px 5px;border-radius:10px;background:var(--bd);color:var(--tx2)}
+.tab.on .badge{background:var(--tx);color:#fff}
+.tr{display:flex;align-items:center;gap:6px}
+.rg{display:flex;align-items:center;gap:4px;background:var(--sf2);border:1px solid var(--bd);border-radius:20px;padding:4px 10px}
+.rs{background:none;border:none;font-family:var(--font);font-size:11px;font-weight:600;color:var(--tx);cursor:pointer;outline:none}
+.sep{color:var(--tx3);font-size:10px}
+.btn-dark{background:var(--tx);border:none;border-radius:20px;color:#fff;font-family:var(--font);font-size:10px;font-weight:600;padding:5px 12px;cursor:pointer}
+.btn-dark:hover{background:#1e293b}
+.btn-light{background:var(--sf);border:1px solid var(--bd);border-radius:20px;color:var(--tx2);font-family:var(--font);font-size:10px;padding:4px 9px;cursor:pointer}
+.btn-light:hover{border-color:var(--tx);color:var(--tx)}
+.btn-sync{display:flex;align-items:center;gap:5px;background:var(--grnb);border:1px solid rgba(22,163,74,.3);border-radius:20px;color:var(--grn);font-family:var(--font);font-size:10px;font-weight:600;padding:5px 11px;cursor:pointer;white-space:nowrap}
+.btn-sync:hover{background:#dcfce7}
+.dot-live{width:6px;height:6px;border-radius:50%;background:var(--grn2);animation:blink 2s infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+#upd{font-size:10px;color:var(--tx3);white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.ava{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#6366F1,#8B5CF6);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff}
+
+/* SUB */
+#sub{height:34px;flex-shrink:0;background:var(--sf);border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 18px;gap:8px;font-size:11px;color:var(--tx3)}
+#sub b{color:var(--tx2);font-weight:600}
+.xp{flex:1}
+
+/* LAYOUT */
+#body{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.sec{display:none;flex:1;overflow:hidden}
+.sec.on{display:flex;flex-direction:column}
+.scr{flex:1;overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:12px}
+.row2{display:flex;gap:12px}
+.colm{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.cols{width:390px;flex-shrink:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* CARD */
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);overflow:hidden}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:13px 16px 0}
+.ct{font-size:14px;font-weight:700;color:var(--tx);letter-spacing:-.2px}
+.d3{color:var(--tx3);cursor:pointer;font-size:14px;padding:2px 4px;border-radius:4px}
+.d3:hover{background:var(--sf2)}
+.cb{padding:13px 16px}
+
+/* METRICS */
+.mrow{display:grid;grid-template-columns:repeat(3,1fr);padding:11px 16px 14px}
+.mi{padding-right:16px}
+.mi:not(:last-child){border-right:1px solid var(--bd);margin-right:16px}
+.mi-l{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--tx3);margin-bottom:4px}
+.mi-v{font-size:21px;font-weight:800;color:var(--tx);letter-spacing:-.5px;display:flex;align-items:baseline;gap:5px;margin-bottom:6px;line-height:1}
+.bup{font-size:10px;font-weight:700;color:var(--grn)}
+.bne{font-size:10px;font-weight:700;color:var(--amb)}
+.sbars{display:flex;align-items:flex-end;gap:2px;height:34px;width:100%}
+.sb{flex:1;border-radius:2px 2px 0 0;min-height:3px}
+.sb.g{background:var(--grn2)}.sb.a{background:var(--amb2)}
+.gk{height:8px;border-radius:4px;background:linear-gradient(90deg,#EF4444,#F59E0B 35%,#A3E635 65%,#22C55E);position:relative;margin-bottom:4px}
+.gt{position:absolute;top:-3px;transform:translateX(-50%);width:4px;height:14px;background:var(--tx);border-radius:2px;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.15)}
+.gl{display:flex;justify-content:space-between;font-size:9px;color:var(--tx3)}
+.sl{height:34px;width:100%;position:relative}
+
+/* LINE CHART */
+.ylbl{display:flex;justify-content:space-between;font-size:9px;color:var(--tx3);padding:0 16px;margin-bottom:2px}
+.cc{position:relative;height:200px;padding:0 16px 12px}
+.cleg{display:flex;align-items:center;gap:14px;padding:9px 16px;border-top:1px solid var(--bd);font-size:11px;flex-wrap:wrap}
+.li{display:flex;align-items:center;gap:5px;color:var(--tx2)}
+.ld{width:10px;height:10px;border-radius:2px}
+.tg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--tx3);margin-left:auto}
+.tog{width:26px;height:14px;background:var(--bd);border-radius:8px;cursor:pointer;position:relative}
+.tog::after{content:'';position:absolute;width:10px;height:10px;background:#fff;border-radius:50%;top:2px;left:2px;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+
+/* BAL */
+.bkp{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--tx3);margin-bottom:2px}
+.bvl{font-size:19px;font-weight:800;color:var(--tx);letter-spacing:-.4px;margin-bottom:6px}
+.bc{height:76px;position:relative}
+.btg{font-size:9px;color:var(--tx3);text-align:right;margin-bottom:2px}
+
+/* CAT */
+.catb{height:6px;border-radius:4px;display:flex;overflow:hidden;gap:1px;margin-bottom:10px}
+.cats{height:100%}
+.catl{display:flex;flex-direction:column}
+.catr{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid var(--bd)}
+.catr:last-child{border-bottom:none}
+.catd{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.catn{flex:1;font-size:12px;color:var(--tx2)}
+.catv{font-size:12px;font-weight:600;color:var(--tx);min-width:44px;text-align:right}
+.catp{font-size:11px;font-weight:700;color:var(--tx3);min-width:28px;text-align:right}
+
+/* SIDE PANEL */
+.pnl{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);display:flex;flex-direction:column;height:100%}
+.ph{padding:12px 14px 8px;border-bottom:1px solid var(--bd)}
+.pt{font-size:13px;font-weight:700;color:var(--tx);margin-bottom:8px}
+.pk{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:8px}
+.ik{padding-right:10px}
+.ik:not(:last-child){border-right:1px solid var(--bd);margin-right:10px}
+.ikl{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--tx3);margin-bottom:2px}
+.ikv{font-size:15px;font-weight:800;color:var(--tx);letter-spacing:-.3px}
+.ikp{font-size:10px;color:var(--tx3)}
+.pb{height:4px;border-radius:3px;display:flex;overflow:hidden;gap:2px;margin-bottom:7px}
+.pbs{height:100%;border-radius:2px}
+.ptabs{display:flex;align-items:center;gap:3px}
+.pt2{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500;cursor:pointer;color:var(--tx2)}
+.pt2:hover{background:var(--sf2)}.pt2.on{background:var(--tx);color:#fff;font-weight:600}
+.psrch{margin-left:auto;display:flex;align-items:center;gap:4px;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--rs);padding:3px 7px}
+.psrch input{background:none;border:none;outline:none;font-family:var(--font);font-size:11px;color:var(--tx);width:85px}
+.psrch input::placeholder{color:var(--tx3)}
+.pw{flex:1;overflow-y:auto}
+.pt3{width:100%;border-collapse:collapse;font-size:11px}
+.pt3 th{padding:6px 12px;font-size:8px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--tx3);background:var(--sf);border-bottom:1px solid var(--bd);text-align:left;position:sticky;top:0;z-index:2}
+.pt3 th.r,.pt3 td.r{text-align:right}
+.pt3 td{padding:8px 12px;border-bottom:1px solid rgba(0,0,0,.04);vertical-align:middle}
+.pt3 tbody tr:hover td{background:var(--sf2)}
+.pt3 tr:last-child td{border-bottom:none}
+.pf{padding:6px 12px;border-top:1px solid var(--bd);display:flex;align-items:center;gap:6px;font-size:11px;color:var(--tx2);flex-shrink:0}
+.pf select{background:none;border:1px solid var(--bd);border-radius:var(--rs);font-family:var(--font);font-size:11px;padding:2px 4px;color:var(--tx);outline:none}
+.pg{margin-left:auto;display:flex;align-items:center;gap:3px}
+.pgb{width:22px;height:22px;border-radius:var(--rs);border:1px solid var(--bd);background:var(--sf);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:11px;color:var(--tx2)}
+.pgb:hover{border-color:var(--tx);color:var(--tx)}
+
+/* SHIPMENTS */
+.stb{background:var(--sf);border-bottom:1px solid var(--bd);padding:8px 18px;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.ssc{display:flex;align-items:center;gap:5px;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--rs);padding:5px 10px;flex:1;max-width:280px}
+.ssc input{background:none;border:none;outline:none;font-family:var(--font);font-size:12px;color:var(--tx);width:100%}
+.ssc input::placeholder{color:var(--tx3)}
+.fb{padding:5px 10px;border:1px solid var(--bd);border-radius:var(--rs);font-size:11px;font-weight:500;color:var(--tx2);cursor:pointer;background:var(--sf)}
+.fb:hover{border-color:var(--tx);color:var(--tx)}.fb.on{background:var(--tx);color:#fff;border-color:var(--tx)}
+.ssm{background:var(--sf);border-bottom:1px solid var(--bd);padding:6px 18px;display:flex;gap:16px;font-size:11px;color:var(--tx2);flex-shrink:0}
+.sw{flex:1;overflow-y:auto}
+.sht{width:100%;border-collapse:collapse;font-size:12px}
+.sht th{padding:8px 13px;font-size:8px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--tx3);background:var(--sf2);border-bottom:1px solid var(--bd);text-align:left;position:sticky;top:0;z-index:2;white-space:nowrap}
+.sht th.r,.sht td.r{text-align:right}.sht th.c,.sht td.c{text-align:center}
+.sht td{padding:9px 13px;border-bottom:1px solid rgba(0,0,0,.04);vertical-align:middle}
+.sht tbody tr:hover td{background:var(--sf2)}.sht tr:last-child td{border-bottom:none}
+.sft{background:var(--sf);border-top:1px solid var(--bd);padding:8px 18px;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--tx2);flex-shrink:0}
+.sft select{background:none;border:1px solid var(--bd);border-radius:var(--rs);font-family:var(--font);font-size:11px;padding:2px 4px;color:var(--tx);outline:none}
+
+/* FIN */
+.fkr{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:14px 18px 0}
+.fk{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:14px;position:relative;overflow:hidden}
+.fk::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.fk.g::before{background:var(--grn2)}.fk.b::before{background:var(--blu2)}.fk.a::before{background:var(--amb2)}.fk.r::before{background:#EF4444}
+.fkl{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--tx3);margin-bottom:4px}
+.fkv{font-size:21px;font-weight:800;color:var(--tx);letter-spacing:-.5px;margin-bottom:3px}
+.fks{font-size:10px;color:var(--tx3)}
+.fch{padding:12px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fcc{height:180px;position:relative}
+
+/* CUST */
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;padding:14px 18px}
+.cc{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:14px}
+.cc:hover{box-shadow:0 4px 14px rgba(0,0,0,.07);border-color:var(--bd2)}
+.cav{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;margin-bottom:8px}
+.cnm{font-size:13px;font-weight:700;color:var(--tx);margin-bottom:1px}
+.csb{font-size:10px;color:var(--tx3);margin-bottom:8px}
+.cst{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.csi{background:var(--sf2);border-radius:var(--rs);padding:4px 6px}
+.csil{font-size:8px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--tx3);margin-bottom:1px}
+.csiv{font-size:12px;font-weight:700;color:var(--tx)}
+
+/* REP */
+.rl{padding:12px 18px;display:flex;flex-direction:column;gap:6px}
+.rc{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:12px 14px;display:flex;align-items:center;gap:11px;cursor:pointer}
+.rc:hover{box-shadow:0 2px 8px rgba(0,0,0,.07);border-color:var(--bd2)}
+.ri{width:34px;height:34px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.rnf{flex:1}.rtt{font-size:13px;font-weight:600;color:var(--tx);margin-bottom:1px}.rss{font-size:10px;color:var(--tx3)}
+
+/* INS */
+.iw{padding:12px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ic{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:13px 14px}
+.ib{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;margin-bottom:5px}
+.ib.g{background:var(--grnb);color:var(--grn)}.ib.a{background:var(--ambb);color:var(--amb)}.ib.b{background:var(--blub);color:var(--blu)}.ib.r{background:var(--redb);color:var(--red)}
+.it{font-size:13px;font-weight:600;color:var(--tx);margin-bottom:3px}
+.id{font-size:11px;color:var(--tx2);line-height:1.55}
+
+/* COMMON */
+.tag{font-size:9px;font-weight:600;padding:2px 6px;border-radius:10px;display:inline-block;white-space:nowrap;border:1px solid transparent}
+.tag.g{background:var(--grnb);color:var(--grn);border-color:rgba(22,163,74,.2)}
+.tag.r{background:var(--redb);color:var(--red);border-color:rgba(239,68,68,.2)}
+.tag.a{background:var(--ambb);color:var(--amb);border-color:rgba(217,119,6,.2)}
+.tag.b{background:var(--blub);color:var(--blu);border-color:rgba(37,99,235,.2)}
+.tag.i{background:var(--indb);color:var(--ind);border-color:rgba(99,102,241,.2)}
+.chk{width:13px;height:13px;border:1.5px solid var(--bd2);border-radius:3px;cursor:pointer}
+.av{width:25px;height:25px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;flex-shrink:0}
+.emp{padding:40px;text-align:center;color:var(--tx3)}
+.emp .ei{font-size:28px;margin-bottom:6px;opacity:.4}
+.emp .em{font-size:13px;font-weight:600;color:var(--tx2);margin-bottom:3px}
+.emp .es{font-size:11px}
+@keyframes spin{to{transform:rotate(360deg)}}
+::-webkit-scrollbar{width:3px;height:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:3px}
+</style>
+</head>
+<body>
+
+<div id="top">
+  <div class="logo">P</div>
+  <div class="brand">PLS Orders</div>
+  <div class="tabs">
+    <div class="tab on" id="tab-dashboard" onclick="go('dashboard')">Dashboard</div>
+    <div class="tab" id="tab-financials" onclick="go('financials')">Financials</div>
+    <div class="tab" id="tab-customers" onclick="go('customers')">Customers</div>
+    <div class="tab" id="tab-shipments" onclick="go('shipments')">Shipments <span class="badge" id="shbadge">0</span></div>
+    <div class="tab" id="tab-reports" onclick="go('reports')">Reports</div>
+    <div class="tab" id="tab-insights" onclick="go('insights')">Insights</div>
+  </div>
+  <div class="tr">
+    <div class="rg">
+      <select class="rs" id="fm"></select>
+      <select class="rs" id="fy"></select>
+      <span class="sep">→</span>
+      <select class="rs" id="tm"></select>
+      <select class="rs" id="ty"></select>
+    </div>
+    <button class="btn-dark" onclick="applyR()">Aplicar</button>
+    <button class="btn-light" onclick="setMes()">Mes</button>
+    <button class="btn-light" onclick="setAnio()">Año</button>
+    <button class="btn-sync" id="sbtn" onclick="syncNotion()">⟳ Sincronizar Notion</button>
+    <div class="dot-live"></div>
+    <span id="upd">Cargando...</span>
+    <div class="ava">PL</div>
+  </div>
+</div>
+
+<div id="sub">
+  Período: <b id="rlbl">—</b>
+  <span class="xp"></span>
+  <span style="font-size:10px" id="lupd">—</span>
+</div>
+
+<div id="body">
+
+<!-- DASHBOARD -->
+<div class="sec on" id="sec-dashboard">
+  <div class="scr">
+    <div class="row2">
+      <div class="colm">
+        <div class="card">
+          <div class="ch"><div class="ct">Shipments</div><div class="d3">···</div></div>
+          <div class="mrow" id="d-met"></div>
+        </div>
+        <div class="card">
+          <div class="ch" style="padding-bottom:8px"><div class="ct">Revenue &amp; handling</div><div class="d3">···</div></div>
+          <div class="ylbl"><span>Revenue, cargas</span><span>Por cobrar</span></div>
+          <div class="cc"><canvas id="ch-main"></canvas></div>
+          <div class="cleg">
+            <span class="li"><span class="ld" style="background:var(--grn2)"></span>Revenue ($)</span>
+            <span class="li"><span class="ld" style="background:#EF4444"></span>Por cobrar ($)</span>
+            <span class="li"><span class="ld" style="background:var(--tx)"></span>Cargas</span>
+            <div class="tg"><div class="tog"></div><span>Vs. anterior</span></div>
+          </div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div class="ch"><div class="ct">Balance por mes</div><div class="d3">···</div></div>
+            <div class="cb" style="padding-top:7px">
+              <div class="btg">Target: cobrar todo</div>
+              <div class="bkp">HANDLING ACUMULADO</div>
+              <div class="bvl" id="d-bv">$0</div>
+              <div class="bc"><canvas id="ch-bal"></canvas></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ch"><div class="ct">Revenue por cliente</div><div class="d3">···</div></div>
+            <div class="cb" style="padding-top:7px">
+              <div class="catb" id="d-cb"></div>
+              <div class="catl" id="d-cl"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cols">
+        <div class="pnl">
+          <div class="ph">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px"><div class="pt">Cargas del Período</div><div class="d3">···</div></div>
+            <div class="pk" id="d-ik"></div>
+            <div class="pb" id="d-pb"></div>
+            <div class="ptabs">
+              <div class="pt2 on" onclick="setIT(this,'all')">Todas</div>
+              <div class="pt2" onclick="setIT(this,'payment')">Cobrar</div>
+              <div class="pt2" onclick="setIT(this,'closed')">Cerradas</div>
+              <div class="pt2" onclick="setIT(this,'active')">Activas</div>
+              <div class="psrch"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="d-sr" placeholder="Buscar..." oninput="drawIT()"></div>
+            </div>
+          </div>
+          <div class="pw">
+            <table class="pt3">
+              <thead><tr>
+                <th style="width:14px"><div class="chk"></div></th>
+                <th>Cliente / Producto</th><th>ETA</th><th>KG</th><th class="r">Total</th>
+              </tr></thead>
+              <tbody id="d-ib"></tbody>
+            </table>
+          </div>
+          <div class="pf">
+            Mostrar <select id="d-pp" onchange="drawIT()"><option value="10">10</option><option value="20">20</option><option value="50">50</option></select>
+            <div class="pg"><div class="pgb" onclick="chP(-1)">‹</div><span id="d-pg">1/1</span><div class="pgb" onclick="chP(1)">›</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FINANCIALS -->
+<div class="sec" id="sec-financials">
+  <div class="scr" style="padding:0">
+    <div class="fkr" id="f-kpis"></div>
+    <div class="fch">
+      <div class="card"><div class="ch"><div class="ct">Revenue mensual</div></div><div class="cb"><div class="fcc"><canvas id="f-rv"></canvas></div></div></div>
+      <div class="card"><div class="ch"><div class="ct">Cobrado vs pendiente</div></div><div class="cb"><div class="fcc"><canvas id="f-ac"></canvas></div></div></div>
+    </div>
+    <div style="padding:0 18px 16px">
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="ch" style="padding:12px 14px"><div class="ct">Cargas del período</div><span class="tag b" id="f-bg"></span></div>
+        <table class="sht"><thead><tr><th>ID</th><th>Cliente</th><th>Tracking</th><th>ETA</th><th>Pago</th><th class="r">KG</th><th class="r">Handling</th><th class="r">Others</th><th class="r">Total</th><th class="c">Status</th></tr></thead><tbody id="f-tb"></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOMERS -->
+<div class="sec" id="sec-customers">
+  <div class="scr" style="padding:0">
+    <div style="padding:12px 18px 0;display:flex;align-items:center;gap:8px">
+      <div class="ssc" style="max-width:240px"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="c-sr" placeholder="Buscar cliente..." oninput="drawCust()"></div>
+      <span id="c-ct" style="font-size:11px;color:var(--tx3)"></span>
+    </div>
+    <div class="cg" id="c-grid"></div>
+  </div>
+</div>
+
+<!-- SHIPMENTS -->
+<div class="sec" id="sec-shipments">
+  <div class="stb">
+    <div class="ssc"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="sh-sr" placeholder="ID, cliente, tracking..." oninput="drawSH()"></div>
+    <div class="fb on" onclick="setSHF(this,'all')" data-f="all">Todas</div>
+    <div class="fb" onclick="setSHF(this,'active')" data-f="active">Activas</div>
+    <div class="fb" onclick="setSHF(this,'payment')" data-f="payment">Por cobrar</div>
+    <div class="fb" onclick="setSHF(this,'closed')" data-f="closed">Cerradas</div>
+    <span class="xp"></span>
+    <span style="font-size:11px;color:var(--tx3)" id="sh-ct"></span>
+  </div>
+  <div class="ssm" id="sh-sm"></div>
+  <div class="sw">
+    <table class="sht"><thead><tr>
+      <th style="width:14px"><div class="chk"></div></th>
+      <th>ID</th><th>Cliente</th><th>Tracking</th><th>ETA ↑</th><th>Pago</th>
+      <th class="r">KG</th><th class="r">Handling</th><th class="r">Others</th><th class="r">Total</th><th class="c">Status</th>
+    </tr></thead><tbody id="sh-tb"></tbody></table>
+  </div>
+  <div class="sft">Mostrar<select id="sh-pp" onchange="drawSH()"><option value="15">15</option><option value="25">25</option><option value="50">50</option><option value="9999">Todos</option></select><div class="pg" style="margin-left:auto"><div class="pgb" onclick="chSP(-1)">‹</div><span id="sh-pg">1/1</span><div class="pgb" onclick="chSP(1)">›</div></div></div>
+</div>
+
+<!-- REPORTS -->
+<div class="sec" id="sec-reports">
+  <div class="scr" style="padding:0">
+    <div class="rl">
+      <div class="rc"><div class="ri" style="background:var(--grnb)">📊</div><div class="rnf"><div class="rtt">Resumen del período</div><div class="rss">KPIs, revenue y cargas del rango seleccionado</div></div><span style="color:var(--tx3)">›</span></div>
+      <div class="rc"><div class="ri" style="background:var(--blub)">💰</div><div class="rnf"><div class="rtt">Reporte financiero mensual</div><div class="rss">Handling, others y balance por mes</div></div><span style="color:var(--tx3)">›</span></div>
+      <div class="rc"><div class="ri" style="background:var(--indb)">👥</div><div class="rnf"><div class="rtt">Análisis de clientes</div><div class="rss">Ranking, frecuencia y revenue por cliente</div></div><span style="color:var(--tx3)">›</span></div>
+      <div class="rc"><div class="ri" style="background:var(--ambb)">🚢</div><div class="rnf"><div class="rtt">Detalle de cargas</div><div class="rss">Todas las órdenes del período con estado de cobro</div></div><span style="color:var(--tx3)">›</span></div>
+      <div class="rc"><div class="ri" style="background:var(--redb)">📦</div><div class="rnf"><div class="rtt">Análisis por producto</div><div class="rss">Categorías y revenue por tipo de importación</div></div><span style="color:var(--tx3)">›</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- INSIGHTS -->
+<div class="sec" id="sec-insights">
+  <div class="scr" style="padding:0"><div class="iw" id="ins-w"></div></div>
+</div>
+
+</div><!-- /body -->
+
+<script>
+// ═══════════════════════════════════════════
+//  DATOS REALES — Validados desde Notion
+//  Verificación: 08 Abr 2026
+// ═══════════════════════════════════════════
+var DATA = [
+  {id:'PLS-7',  c:'Santiago Lindo',  t:'4 Perfumes Amazon',    e:'2025-05-24', p:null,         kg:2.5,  h:10,  o:0,  s:'7. Closed'},
+  {id:'PLS-8',  c:'Santiago Lindo',  t:'GAP Ropa',             e:'2025-05-24', p:null,         kg:1.6,  h:10,  o:0,  s:'7. Closed'},
+  {id:'PLS-14', c:'Jose Barbero',    t:'4 Perfumes',           e:'2025-06-21', p:null,         kg:2.6,  h:12,  o:0,  s:'7. Closed'},
+  {id:'PLS-18', c:'Jhonny Calderon', t:'5 Perfumes Arabes',    e:'2025-06-28', p:null,         kg:2.5,  h:0,   o:0,  s:'7. Closed'},
+  {id:'PLS-19', c:'Josue Calderon',  t:'Paquete UPS',          e:'2025-06-28', p:null,         kg:2.5,  h:0,   o:0,  s:'7. Closed'},
+  {id:'PLS-49', c:'Alejandro H',     t:'Ropa',                 e:'2025-09-01', p:null,         kg:1.5,  h:15,  o:0,  s:'7. Closed'},
+  {id:'PLS-73', c:'Silvana M',       t:'1 Lattafa Roll On',    e:'2025-10-24', p:null,         kg:1.0,  h:15,  o:0,  s:'7. Closed'},
+  {id:'PLS-74', c:'Gustavo S',       t:'1 Lattafa Roll On',    e:'2025-10-24', p:null,         kg:0.5,  h:15,  o:0,  s:'7. Closed'},
+  {id:'PLS-75', c:'Jose O',          t:'29 Perfumes',          e:'2025-10-17', p:null,         kg:20.5, h:107, o:0,  s:'7. Closed'},
+  {id:'PLS-76', c:'Alonso M',        t:'18 Perfumes',          e:'2025-10-08', p:null,         kg:17.0, h:60,  o:0,  s:'7. Closed'},
+  {id:'PLS-86', c:'Jose C',          t:'Malet Pelkan',         e:'2025-10-25', p:null,         kg:6.0,  h:0,   o:0,  s:'7. Closed'},
+  {id:'PLS-97', c:'Jose Ochoa',      t:'6 perfumes',           e:'2026-01-22', p:'2026-01-29', kg:4.0,  h:12,  o:0,  s:'7. Closed'},
+  {id:'PLS-98', c:'Santiago Lindo',  t:'Iphone 17',            e:'2026-02-26', p:'2026-03-01', kg:1.0,  h:50,  o:0,  s:'7. Closed'},
+  {id:'PLS-99', c:'Jose Ochoa',      t:'4 Perfumes Lattafa',   e:'2026-01-25', p:'2026-01-29', kg:2.0,  h:12,  o:0,  s:'7. Closed'},
+  {id:'PLS-100',c:'Jose Ochoa',      t:'4 Perfumes Armaf',     e:'2026-01-25', p:'2026-01-29', kg:2.5,  h:12,  o:0,  s:'7. Closed'},
+  {id:'PLS-101',c:'Jose Ochoa',      t:'3 Perfumes verde',     e:'2026-01-25', p:'2026-01-29', kg:2.0,  h:12,  o:0,  s:'7. Closed'},
+  {id:'PLS-102',c:'Jose Ochoa',      t:'3 Perfumes',           e:'2026-01-25', p:'2026-01-29', kg:2.0,  h:22,  o:0,  s:'7. Closed'},
+  {id:'PLS-103',c:'Jose Ochoa',      t:'1 Perfume',            e:'2026-02-13', p:'2026-03-01', kg:1.0,  h:0,   o:0,  s:'7. Closed'},
+  {id:'PLS-104',c:'Gustavo Solano',  t:'Body Spray 3 Doc.',    e:'2026-02-19', p:'2026-03-05', kg:9.0,  h:39,  o:28, s:'7. Closed'},
+  {id:'PLS-105',c:'Jose Ochoa',      t:'18 Perfumes',          e:'2026-02-19', p:'2026-03-05', kg:16.0, h:60,  o:50, s:'7. Closed'},
+  {id:'PLS-106',c:'Cielo Mejoa',     t:'Iphone 15 Pro',        e:'2026-02-26', p:'2026-02-28', kg:1.0,  h:0,   o:0,  s:'7. Closed'},
+  {id:'PLS-110',c:'Jose Ochoa',      t:'18 perfumes',          e:'2026-03-03', p:null,         kg:9.3,  h:48,  o:50, s:'6. Payment'},
+  {id:'PLS-112',c:'Jose Ochoa',      t:'3 Perfumes',           e:'2026-03-14', p:null,         kg:2.0,  h:12,  o:0,  s:'6. Payment'},
+  {id:'PLS-113',c:'Santiago Lindo',  t:'Lego',                 e:'2026-03-29', p:null,         kg:1.5,  h:10,  o:0,  s:'6. Payment'},
+  {id:'PLS-114',c:'Pepe Lopez',      t:'2 Perfumes',           e:'2026-03-30', p:null,         kg:1.0,  h:10,  o:0,  s:'6. Payment'},
+  {id:'PLS-115',c:'Claudia Correa',  t:'2 Perfumes',           e:'2026-04-12', p:null,         kg:0,    h:12,  o:0,  s:'1. In Procress'},
+  {id:'PLS-116',c:'Yolanda H',       t:'1 Perfume',            e:'2026-04-12', p:null,         kg:0,    h:12,  o:0,  s:'1. In Procress'},
+  {id:'PLS-117',c:'Irene Laguna',    t:'1 Perfume',            e:'2026-04-12', p:null,         kg:0,    h:12,  o:0,  s:'1. In Procress'},
+  {id:'PLS-118',c:'Angie Bravo',     t:'1 Perfume',            e:'2026-04-12', p:null,         kg:0,    h:12,  o:0,  s:'1. In Procress'},
+  {id:'PLS-119',c:'Jose Ochoa',      t:'2 Perfumes',           e:'2026-04-08', p:null,         kg:0,    h:12,  o:0,  s:'2. At Warehouse'}
+];
+
+// Normalizar campos
+for (var i = 0; i < DATA.length; i++) {
+  DATA[i].customer  = DATA[i].c;
+  DATA[i].tracking  = DATA[i].t;
+  DATA[i].eta       = DATA[i].e;
+  DATA[i].pay       = DATA[i].p;
+  DATA[i].handling  = DATA[i].h || 0;
+  DATA[i].others    = DATA[i].o || 0;
+  DATA[i].status    = DATA[i].s;
+}
+
+// ═══ ESTADO ═══
+var filtered = [];
+var invTab = 'all', invPg = 1;
+var shF = 'all',    shPg  = 1;
+var fromY, fromM, toY, toM;
+var curTab = 'dashboard';
+
+var MO  = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+var CLR = ['#16A34A','#2563EB','#D97706','#DC2626','#7C3AED','#0891B2','#BE185D','#059669','#EA580C','#65A30D'];
+var CLS = {'1. In Procress':'b','2. At Warehouse':'i','3. Booked':'b','4. Late':'r','5. Arrived':'g','6. Payment':'a','7. Closed':'g'};
+var CLB = {'1. In Procress':'In Process','2. At Warehouse':'Warehouse','3. Booked':'Booked','4. Late':'Late','5. Arrived':'Arrived','6. Payment':'Payment','7. Closed':'Closed'};
+
+var charts = {};
+var colorMap = {}, colorIdx = 0;
+var colorPalette = ['#16A34A','#2563EB','#D97706','#DC2626','#7C3AED','#0891B2','#BE185D','#059669','#EA580C','#65A30D'];
+
+// ═══ HELPERS ═══
+function fU(n) {
+  n = Math.round(n || 0);
+  return '$' + n.toLocaleString();
+}
+function fK(n) { return (+(n || 0)).toFixed(1) + ' kg'; }
+function fD(s) {
+  if (!s) return '—';
+  var p = s.split('-');
+  return (+p[2]) + ' ' + MO[+p[1] - 1];
+}
+function rv(o) { return (o.handling || 0) + (o.others || 0); }
+function gc(name) {
+  if (!colorMap[name]) {
+    colorMap[name] = colorPalette[colorIdx % colorPalette.length];
+    colorIdx++;
+  }
+  return colorMap[name];
+}
+function gi(name) {
+  var parts = (name || '').trim().split(/\s+/).slice(0, 2);
+  var initials = '';
+  for (var i = 0; i < parts.length; i++) initials += (parts[i][0] || '').toUpperCase();
+  return initials;
+}
+function destroyChart(id) {
+  if (charts[id]) {
+    try { charts[id].destroy(); } catch(e) {}
+    delete charts[id];
+  }
+}
+function el(id) { return document.getElementById(id); }
+function set(id, html) { var e = el(id); if (e) e.innerHTML = html; }
+
+function buildSeries() {
+  var s = [];
+  var cy = fromY, cm = fromM;
+  while (cy < toY || (cy === toY && cm <= toM)) {
+    var key = cy + '-' + (cm < 10 ? '0' : '') + cm;
+    var ords = [];
+    for (var i = 0; i < filtered.length; i++) {
+      if (filtered[i].eta && filtered[i].eta.indexOf(key) === 0) ords.push(filtered[i]);
+    }
+    var r = 0, d = 0, cr = 0;
+    for (var i = 0; i < ords.length; i++) {
+      r += rv(ords[i]);
+      if (ords[i].status === '6. Payment') d += rv(ords[i]);
+      if (ords[i].status === '7. Closed')  cr += rv(ords[i]);
+    }
+    s.push({ lbl: MO[cm - 1] + "'" + String(cy).slice(2), cnt: ords.length, rev: r, debt: d, cRev: cr });
+    cm++;
+    if (cm > 12) { cm = 1; cy++; }
+  }
+  return s;
+}
+
+// ═══ SELECTORES ═══
+(function() {
+  var now = new Date();
+  var yr = now.getFullYear(), mo = now.getMonth() + 1;
+  var fmEl = el('fm'), tmEl = el('tm'), fyEl = el('fy'), tyEl = el('ty');
+  for (var i = 0; i < MO.length; i++) {
+    var o1 = document.createElement('option'); o1.value = i+1; o1.textContent = MO[i]; fmEl.appendChild(o1);
+    var o2 = document.createElement('option'); o2.value = i+1; o2.textContent = MO[i]; tmEl.appendChild(o2);
+  }
+  for (var y = 2025; y <= yr + 1; y++) {
+    var o1 = document.createElement('option'); o1.value = y; o1.textContent = y; fyEl.appendChild(o1);
+    var o2 = document.createElement('option'); o2.value = y; o2.textContent = y; tyEl.appendChild(o2);
+  }
+  fromY = yr; fromM = 1; toY = yr; toM = mo;
+  fmEl.value = fromM; fyEl.value = fromY; tmEl.value = toM; tyEl.value = toY;
+  updateLabel();
+})();
+
+function updateLabel() {
+  el('rlbl').textContent = MO[fromM-1] + ' ' + fromY + ' → ' + MO[toM-1] + ' ' + toY;
+}
+function applyR() {
+  fromM = +el('fm').value; fromY = +el('fy').value;
+  toM   = +el('tm').value; toY   = +el('ty').value;
+  if (fromY * 12 + fromM > toY * 12 + toM) {
+    var t = toM; toM = fromM; fromM = t;
+    t = toY; toY = fromY; fromY = t;
+    el('fm').value = fromM; el('fy').value = fromY;
+    el('tm').value = toM;   el('ty').value = toY;
+  }
+  updateLabel();
+  filterAndRender();
+}
+function setMes() {
+  var n = new Date();
+  fromM = toM = n.getMonth() + 1; fromY = toY = n.getFullYear();
+  el('fm').value = fromM; el('fy').value = fromY;
+  el('tm').value = toM;   el('ty').value = toY;
+  applyR();
+}
+function setAnio() {
+  var n = new Date();
+  fromM = 1; fromY = n.getFullYear();
+  toM   = n.getMonth() + 1; toY = n.getFullYear();
+  el('fm').value = fromM; el('fy').value = fromY;
+  el('tm').value = toM;   el('ty').value = toY;
+  applyR();
+}
+
+// ═══ FILTRO PRINCIPAL ═══
+function filterAndRender() {
+  var s = fromY + '-' + (fromM < 10 ? '0' : '') + fromM + '-01';
+  var ed = new Date(toY, toM, 0).getDate();
+  var e  = toY + '-' + (toM < 10 ? '0' : '') + toM + '-' + (ed < 10 ? '0' : '') + ed;
+
+  filtered = [];
+  for (var i = 0; i < DATA.length; i++) {
+    if (DATA[i].eta && DATA[i].eta >= s && DATA[i].eta <= e) filtered.push(DATA[i]);
+  }
+  filtered.sort(function(a, b) { return a.eta < b.eta ? -1 : a.eta > b.eta ? 1 : 0; });
+
+  el('shbadge').textContent = filtered.length;
+
+  renderDashStatic();
+  if (curTab === 'financials') { renderFinStatic(); }
+  if (curTab === 'customers')  { drawCust(); }
+  if (curTab === 'shipments')  { drawSH(); }
+  if (curTab === 'insights')   { drawIns(); }
+
+  // Charts require visible DOM — defer with timeout
+  setTimeout(function() {
+    buildDashCharts();
+    if (curTab === 'financials') buildFinCharts();
+  }, 80);
+}
+
+// ═══ DASHBOARD ESTÁTICO ═══
+function renderDashStatic() {
+  var total = filtered.length;
+  if (!total) {
+    set('d-met', '<div style="grid-column:1/-1;padding:20px;text-align:center;color:var(--tx3)"><div style="font-size:26px;margin-bottom:8px">📭</div><div style="font-size:13px;font-weight:600;color:var(--tx2);margin-bottom:4px">Sin cargas — ' + MO[fromM-1] + ' ' + fromY + ' → ' + MO[toM-1] + ' ' + toY + '</div><div style="font-size:11px">Usa "Año" para ver todo 2026 o ajusta el rango</div></div>');
+    el('d-bv').textContent = '$0';
+    set('d-cb', ''); set('d-cl', '<div style="padding:8px 0;font-size:11px;color:var(--tx3)">Sin datos</div>');
+    set('d-ik', '<div style="grid-column:1/-1;color:var(--tx3);font-size:11px">Sin cargas en el período</div>');
+    set('d-pb', '');
+    set('d-ib', '<tr><td colspan="5"><div class="emp"><div class="ei">📭</div><div class="em">Sin cargas</div></div></td></tr>');
+    return;
+  }
+
+  var totalRev = 0, closed = 0, payment = 0;
+  for (var i = 0; i < filtered.length; i++) {
+    totalRev += rv(filtered[i]);
+    if (filtered[i].status === '7. Closed')  closed++;
+    if (filtered[i].status === '6. Payment') payment++;
+  }
+  var pct = Math.round(closed / total * 100);
+  var sr  = buildSeries();
+  var maxO = 1;
+  for (var i = 0; i < sr.length; i++) if (sr[i].cnt > maxO) maxO = sr[i].cnt;
+
+  var bars = '';
+  for (var i = 0; i < sr.length; i++) {
+    var h = Math.max(Math.round(sr[i].cnt / maxO * 100), 8);
+    bars += '<div class="sb ' + (i === sr.length - 1 ? 'a' : 'g') + '" style="height:' + h + '%"></div>';
+  }
+
+  set('d-met',
+    '<div class="mi">' +
+      '<div class="mi-l">Total Cargas</div>' +
+      '<div class="mi-v">' + total + '<span class="bne">↗ ' + payment + ' pend.</span></div>' +
+      '<div class="sbars">' + bars + '</div>' +
+    '</div>' +
+    '<div class="mi">' +
+      '<div class="mi-l">Tasa de cierre</div>' +
+      '<div class="mi-v">' + pct + '%</div>' +
+      '<div class="gk"><div class="gt" style="left:' + Math.min(pct, 97) + '%"></div></div>' +
+      '<div class="gl"><span>0%</span><span>50%</span><span>100%</span></div>' +
+    '</div>' +
+    '<div class="mi">' +
+      '<div class="mi-l">Revenue Total</div>' +
+      '<div class="mi-v">' + fU(totalRev) + '<span class="bup">↑</span></div>' +
+      '<div class="sl"><canvas id="ch-spark"></canvas></div>' +
+    '</div>'
+  );
+
+  el('d-bv').textContent = fU(totalRev);
+
+  // Client bar
+  var byC = {};
+  for (var i = 0; i < filtered.length; i++) {
+    var name = filtered[i].customer;
+    if (!byC[name]) byC[name] = 0;
+    byC[name] += rv(filtered[i]);
+  }
+  var entries = [];
+  for (var k in byC) entries.push([k, byC[k]]);
+  entries.sort(function(a, b) { return b[1] - a[1]; });
+  if (entries.length > 7) entries = entries.slice(0, 7);
+  var tR = 0;
+  for (var i = 0; i < entries.length; i++) tR += entries[i][1];
+  if (!tR) tR = 1;
+
+  var cbHtml = '', clHtml = '';
+  for (var i = 0; i < entries.length; i++) {
+    var pct2 = Math.round(entries[i][1] / tR * 100);
+    cbHtml += '<div class="cats" style="width:' + pct2 + '%;background:' + CLR[i % CLR.length] + '"></div>';
+    clHtml += '<div class="catr"><span class="catd" style="background:' + CLR[i % CLR.length] + '"></span><span class="catn">' + entries[i][0] + '</span><span class="catv">' + fU(entries[i][1]) + '</span><span class="catp">' + pct2 + '%</span></div>';
+  }
+  set('d-cb', cbHtml);
+  set('d-cl', clHtml);
+
+  // Side KPIs
+  var pR = 0, cR = 0, aR = 0;
+  for (var i = 0; i < filtered.length; i++) {
+    var st = filtered[i].status;
+    if (st === '6. Payment') pR += rv(filtered[i]);
+    else if (st === '7. Closed') cR += rv(filtered[i]);
+    else aR += rv(filtered[i]);
+  }
+  var tR2 = pR + cR + aR || 1;
+  var cp = Math.round(cR / tR2 * 100), ap = Math.round(aR / tR2 * 100), pp = 100 - cp - ap;
+
+  set('d-ik',
+    '<div class="ik"><div class="ikl">COBRADO</div><div class="ikv">' + fU(cR) + '</div><div class="ikp">' + cp + '%</div></div>' +
+    '<div class="ik"><div class="ikl">EN PROCESO</div><div class="ikv">' + fU(aR) + '</div><div class="ikp">' + ap + '%</div></div>' +
+    '<div class="ik"><div class="ikl" style="color:var(--amb)">POR COBRAR</div><div class="ikv" style="color:var(--amb)">' + fU(pR) + '</div><div class="ikp">' + pp + '%</div></div>'
+  );
+  set('d-pb',
+    '<div class="pbs" style="width:' + cp + '%;background:var(--grn2)"></div>' +
+    '<div class="pbs" style="width:' + ap + '%;background:var(--blu2)"></div>' +
+    '<div class="pbs" style="width:' + pp + '%;background:var(--amb2)"></div>'
+  );
+
+  invPg = 1;
+  drawIT();
+}
+
+// ═══ CHARTS ═══
+function buildDashCharts() {
+  if (!filtered.length) return;
+  var sr = buildSeries();
+
+  // Sparkline
+  destroyChart('spark');
+  var spEl = el('ch-spark');
+  if (spEl) {
+    try {
+      var g = spEl.getContext('2d').createLinearGradient(0, 0, 0, 34);
+      g.addColorStop(0, 'rgba(22,163,74,.25)'); g.addColorStop(1, 'rgba(22,163,74,0)');
+      var labels = [], data = [];
+      for (var i = 0; i < sr.length; i++) { labels.push(sr[i].lbl); data.push(sr[i].rev); }
+      charts['spark'] = new Chart(spEl, {
+        type: 'line',
+        data: { labels: labels, datasets: [{ data: data, borderColor: '#22C55E', backgroundColor: g, borderWidth: 2, pointRadius: 0, fill: true, tension: .4 }] },
+        options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false }, tooltip: { enabled: false } }, scales: { x: { display: false }, y: { display: false } } }
+      });
+    } catch(e) {}
+  }
+
+  // Main line
+  destroyChart('main');
+  var mainEl = el('ch-main');
+  if (mainEl) {
+    try {
+      var g2 = mainEl.getContext('2d').createLinearGradient(0, 0, 0, 200);
+      g2.addColorStop(0, 'rgba(22,163,74,.12)'); g2.addColorStop(1, 'rgba(22,163,74,0)');
+      var labels = [], d1 = [], d2 = [], d3 = [];
+      for (var i = 0; i < sr.length; i++) { labels.push(sr[i].lbl); d1.push(sr[i].rev); d2.push(sr[i].debt); d3.push(sr[i].cnt); }
+      charts['main'] = new Chart(mainEl, {
+        type: 'line',
+        data: { labels: labels, datasets: [
+          { label: 'Revenue', data: d1, borderColor: '#22C55E', backgroundColor: g2, borderWidth: 2.5, pointRadius: 4, pointBackgroundColor: '#22C55E', pointBorderColor: '#fff', pointBorderWidth: 2, fill: true, tension: .4, yAxisID: 'y' },
+          { label: 'Por cobrar', data: d2, borderColor: '#EF4444', backgroundColor: 'transparent', borderWidth: 1.5, pointRadius: 3, pointBackgroundColor: '#EF4444', pointBorderColor: '#fff', pointBorderWidth: 1.5, tension: .4, borderDash: [4, 3], yAxisID: 'y' },
+          { label: 'Cargas', data: d3, borderColor: '#0F172A', backgroundColor: 'transparent', borderWidth: 2, pointRadius: 3.5, pointBackgroundColor: '#0F172A', pointBorderColor: '#fff', pointBorderWidth: 1.5, tension: .4, yAxisID: 'y1' }
+        ]},
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { display: false }, tooltip: {
+            backgroundColor: '#fff', titleColor: '#0F172A', bodyColor: '#64748B',
+            borderColor: '#E5E7EB', borderWidth: 1, cornerRadius: 8, padding: 10,
+            callbacks: {
+              title: function(i) { return i[0].label; },
+              label: function(i) { return ' ' + i.dataset.label + ': ' + (i.datasetIndex === 2 ? i.parsed.y + ' u.' : fU(i.parsed.y)); }
+            }
+          }},
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#94A3B8', font: { size: 10 }, maxRotation: sr.length > 8 ? 45 : 0 }, border: { display: false } },
+            y: { position: 'left', grid: { color: 'rgba(0,0,0,.05)' }, ticks: { color: '#94A3B8', font: { size: 10 }, callback: function(v) { return '$' + v; } }, border: { display: false } },
+            y1: { position: 'right', grid: { display: false }, ticks: { color: '#94A3B8', font: { size: 10 }, stepSize: 1 }, border: { display: false } }
+          }
+        }
+      });
+    } catch(e) {}
+  }
+
+  // Balance
+  destroyChart('bal');
+  var balEl = el('ch-bal');
+  if (balEl) {
+    try {
+      var labels = [], d1 = [], d2 = [];
+      for (var i = 0; i < sr.length; i++) { labels.push(sr[i].lbl); d1.push(sr[i].cRev); d2.push(-sr[i].debt); }
+      charts['bal'] = new Chart(balEl, {
+        type: 'bar',
+        data: { labels: labels, datasets: [
+          { label: 'Cobrado', data: d1, backgroundColor: '#22C55E', borderRadius: 2, stack: 's' },
+          { label: 'Pendiente', data: d2, backgroundColor: '#EF4444', borderRadius: 2, stack: 's' }
+        ]},
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: false,
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(i) { return ' ' + i.dataset.label + ': ' + fU(Math.abs(i.parsed.y)); } } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#94A3B8', font: { size: 8 }, maxRotation: 0 }, border: { display: false } },
+            y: { grid: { color: 'rgba(0,0,0,.05)' }, ticks: { color: '#94A3B8', font: { size: 9 }, callback: function(v) { return '$' + Math.abs(v); } }, border: { display: false } }
+          }
+        }
+      });
+    } catch(e) {}
+  }
+}
+
+// ═══ INV TABLE ═══
+function setIT(el2, tab) {
+  var tabs = document.querySelectorAll('.pt2');
+  for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('on');
+  el2.classList.add('on');
+  invTab = tab; invPg = 1; drawIT();
+}
+function chP(d) {
+  var pp = +el('d-pp').value;
+  var data = getIF();
+  var pgs = Math.max(1, Math.ceil(data.length / pp));
+  invPg = Math.max(1, Math.min(pgs, invPg + d));
+  drawIT();
+}
+function getIF() {
+  var q = (el('d-sr').value || '').toLowerCase();
+  var base = [];
+  for (var i = 0; i < filtered.length; i++) {
+    var o = filtered[i];
+    if (invTab === 'payment' && o.status !== '6. Payment') continue;
+    if (invTab === 'closed'  && o.status !== '7. Closed')  continue;
+    if (invTab === 'active'  && (o.status === '6. Payment' || o.status === '7. Closed')) continue;
+    if (q && (o.customer + o.tracking + o.id).toLowerCase().indexOf(q) < 0) continue;
+    base.push(o);
+  }
+  return base;
+}
+function drawIT() {
+  var data = getIF();
+  var pp = +el('d-pp').value;
+  var pgs = Math.max(1, Math.ceil(data.length / pp));
+  invPg = Math.min(invPg, pgs);
+  el('d-pg').textContent = invPg + '/' + pgs;
+  var sl = data.slice((invPg - 1) * pp, invPg * pp);
+  if (!sl.length) {
+    set('d-ib', '<tr><td colspan="5"><div class="emp"><div class="ei">📭</div><div class="em">Sin cargas</div></div></td></tr>');
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < sl.length; i++) {
+    var o = sl[i];
+    html += '<tr><td><div class="chk"></div></td>' +
+      '<td><div style="display:flex;align-items:center;gap:6px">' +
+        '<div class="av" style="background:' + gc(o.customer) + '">' + gi(o.customer) + '</div>' +
+        '<div><div style="font-size:12px;font-weight:600;color:var(--tx)">' + o.customer + '</div>' +
+        '<div style="font-size:10px;color:var(--tx3)">' + o.tracking + '</div></div>' +
+      '</div></td>' +
+      '<td style="color:var(--tx2);font-weight:500;white-space:nowrap">' + fD(o.eta) + '</td>' +
+      '<td style="color:var(--tx2)">' + fK(o.kg) + '</td>' +
+      '<td class="r"><strong>' + fU(rv(o)) + '</strong></td></tr>';
+  }
+  set('d-ib', html);
+}
+
+// ═══ TABS ═══
+function go(name) {
+  var tabs = document.querySelectorAll('.tab');
+  for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('on');
+  el('tab-' + name).classList.add('on');
+  var secs = document.querySelectorAll('.sec');
+  for (var i = 0; i < secs.length; i++) secs[i].classList.remove('on');
+  el('sec-' + name).classList.add('on');
+  curTab = name;
+  if (name === 'dashboard')  { renderDashStatic(); setTimeout(buildDashCharts, 80); }
+  if (name === 'financials') { renderFinStatic(); setTimeout(buildFinCharts, 80); }
+  if (name === 'customers')  drawCust();
+  if (name === 'shipments')  drawSH();
+  if (name === 'insights')   drawIns();
+}
+
+// ═══ SHIPMENTS ═══
+function setSHF(el2, f) {
+  var btns = document.querySelectorAll('[data-f]');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.remove('on');
+  el2.classList.add('on');
+  shF = f; shPg = 1; drawSH();
+}
+function chSP(d) {
+  var pp = +el('sh-pp').value;
+  var data = getSHD();
+  var pgs = Math.max(1, Math.ceil(data.length / pp));
+  shPg = Math.max(1, Math.min(pgs, shPg + d));
+  drawSH();
+}
+function getSHD() {
+  var q = (el('sh-sr').value || '').toLowerCase();
+  var base = [];
+  for (var i = 0; i < filtered.length; i++) {
+    var o = filtered[i];
+    if (shF === 'payment' && o.status !== '6. Payment') continue;
+    if (shF === 'closed'  && o.status !== '7. Closed')  continue;
+    if (shF === 'active'  && (o.status === '6. Payment' || o.status === '7. Closed')) continue;
+    if (q && (o.customer + o.tracking + o.id).toLowerCase().indexOf(q) < 0) continue;
+    base.push(o);
+  }
+  return base;
+}
+function drawSH() {
+  var data = getSHD();
+  var pp = +el('sh-pp').value;
+  var pgs = Math.max(1, Math.ceil(data.length / pp));
+  shPg = Math.min(shPg, pgs);
+  el('sh-pg').textContent = shPg + '/' + pgs;
+  el('sh-ct').textContent = data.length + ' cargas';
+
+  var kg = 0, r = 0, pay = 0, cl = 0;
+  for (var i = 0; i < data.length; i++) {
+    kg += data[i].kg || 0; r += rv(data[i]);
+    if (data[i].status === '6. Payment') pay++;
+    if (data[i].status === '7. Closed')  cl++;
+  }
+  set('sh-sm', '<span>KG: <strong>' + fK(kg) + '</strong></span><span>Revenue: <strong style="color:var(--grn)">' + fU(r) + '</strong></span><span>Por cobrar: <strong style="color:var(--amb)">' + pay + '</strong></span><span>Cerradas: <strong style="color:var(--grn)">' + cl + '</strong></span>');
+
+  var sl = data.slice((shPg - 1) * pp, shPg * pp);
+  if (!sl.length) {
+    set('sh-tb', '<tr><td colspan="11"><div class="emp"><div class="ei">📭</div><div class="em">Sin cargas</div></div></td></tr>');
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < sl.length; i++) {
+    var o = sl[i];
+    var cl2 = CLS[o.status] || 'b', lb = CLB[o.status] || o.status;
+    var r2 = rv(o);
+    html += '<tr>' +
+      '<td><div class="chk"></div></td>' +
+      '<td style="font-weight:700;color:var(--blu);font-size:11px;white-space:nowrap">' + o.id + '</td>' +
+      '<td><div style="display:flex;align-items:center;gap:6px">' +
+        '<div class="av" style="background:' + gc(o.customer) + '">' + gi(o.customer) + '</div>' +
+        '<span style="font-weight:600;white-space:nowrap">' + o.customer + '</span></div></td>' +
+      '<td style="color:var(--tx2)">' + o.tracking + '</td>' +
+      '<td style="font-weight:600;white-space:nowrap">' + fD(o.eta) + '</td>' +
+      '<td style="color:' + (o.pay ? 'var(--grn)' : 'var(--red)') + ';font-size:11px;white-space:nowrap">' + (o.pay ? fD(o.pay) : '⚠ Sin fecha') + '</td>' +
+      '<td class="r" style="color:var(--tx2)">' + fK(o.kg) + '</td>' +
+      '<td class="r" style="color:var(--grn)">' + fU(o.handling) + '</td>' +
+      '<td class="r" style="color:var(--amb)">' + fU(o.others) + '</td>' +
+      '<td class="r"><strong style="color:' + (o.status === '6. Payment' ? 'var(--amb)' : 'var(--grn)') + '">' + fU(r2) + '</strong></td>' +
+      '<td class="c"><span class="tag ' + cl2 + '">' + lb + '</span></td>' +
+    '</tr>';
+  }
+  set('sh-tb', html);
+}
+
+// ═══ FINANCIALS ═══
+function renderFinStatic() {
+  var r = 0, kg = 0, debt = 0, cRev = 0, closedN = 0, payN = 0;
+  for (var i = 0; i < filtered.length; i++) {
+    r += rv(filtered[i]);
+    kg += filtered[i].kg || 0;
+    if (filtered[i].status === '6. Payment') { debt += rv(filtered[i]); payN++; }
+    if (filtered[i].status === '7. Closed')  { cRev += rv(filtered[i]); closedN++; }
+  }
+  set('f-kpis',
+    '<div class="fk g"><div class="fkl">Revenue total</div><div class="fkv">' + fU(r) + '</div><div class="fks">' + filtered.length + ' cargas en el período</div></div>' +
+    '<div class="fk b"><div class="fkl">Cobrado</div><div class="fkv">' + fU(cRev) + '</div><div class="fks">' + closedN + ' órdenes cerradas</div></div>' +
+    '<div class="fk a"><div class="fkl">Por cobrar</div><div class="fkv">' + fU(debt) + '</div><div class="fks">' + payN + ' en Payment</div></div>' +
+    '<div class="fk r"><div class="fkl">KG acumulado</div><div class="fkv">' + fK(kg) + '</div><div class="fks">Prom. ' + fK(kg / (filtered.length || 1)) + '/carga</div></div>'
+  );
+  el('f-bg').textContent = filtered.length + ' cargas';
+  var html = '';
+  for (var i = 0; i < filtered.length; i++) {
+    var o = filtered[i];
+    var cl = CLS[o.status] || 'b', lb = CLB[o.status] || o.status;
+    html += '<tr>' +
+      '<td style="font-weight:700;color:var(--blu);font-size:11px">' + o.id + '</td>' +
+      '<td style="font-weight:600">' + o.customer + '</td>' +
+      '<td style="color:var(--tx2)">' + o.tracking + '</td>' +
+      '<td style="font-weight:500">' + fD(o.eta) + '</td>' +
+      '<td style="color:' + (o.pay ? 'var(--grn)' : 'var(--red)') + ';font-size:11px">' + (o.pay ? fD(o.pay) : '—') + '</td>' +
+      '<td class="r">' + fK(o.kg) + '</td>' +
+      '<td class="r" style="color:var(--grn)">' + fU(o.handling) + '</td>' +
+      '<td class="r" style="color:var(--amb)">' + fU(o.others) + '</td>' +
+      '<td class="r"><strong>' + fU(rv(o)) + '</strong></td>' +
+      '<td class="c"><span class="tag ' + cl + '">' + lb + '</span></td>' +
+    '</tr>';
+  }
+  set('f-tb', html);
+}
+function buildFinCharts() {
+  var sr = buildSeries();
+  destroyChart('frv'); destroyChart('fac');
+  var ctx1 = el('f-rv');
+  if (ctx1) {
+    try {
+      var g = ctx1.getContext('2d').createLinearGradient(0, 0, 0, 180);
+      g.addColorStop(0, 'rgba(22,163,74,.15)'); g.addColorStop(1, 'rgba(22,163,74,0)');
+      var lb = [], d1 = [];
+      for (var i = 0; i < sr.length; i++) { lb.push(sr[i].lbl); d1.push(sr[i].rev); }
+      charts['frv'] = new Chart(ctx1, {
+        type: 'line',
+        data: { labels: lb, datasets: [{ label: 'Revenue', data: d1, borderColor: '#22C55E', backgroundColor: g, borderWidth: 2, pointRadius: 4, pointBackgroundColor: '#22C55E', pointBorderColor: '#fff', pointBorderWidth: 2, fill: true, tension: .4 }] },
+        options: { animation: false, responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { color: '#94A3B8', font: { size: 10 } }, border: { display: false } }, y: { grid: { color: 'rgba(0,0,0,.05)' }, ticks: { color: '#94A3B8', font: { size: 10 }, callback: function(v) { return '$' + v; } }, border: { display: false } } } }
+      });
+    } catch(e) {}
+  }
+  var ctx2 = el('f-ac');
+  if (ctx2) {
+    try {
+      var lb = [], d1 = [], d2 = [];
+      for (var i = 0; i < sr.length; i++) { lb.push(sr[i].lbl); d1.push(sr[i].cRev); d2.push(sr[i].debt); }
+      charts['fac'] = new Chart(ctx2, {
+        type: 'bar',
+        data: { labels: lb, datasets: [{ label: 'Cobrado', data: d1, backgroundColor: 'rgba(34,197,94,.75)', borderRadius: 3 }, { label: 'Pendiente', data: d2, backgroundColor: 'rgba(245,158,11,.65)', borderRadius: 3 }] },
+        options: { animation: false, responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { font: { size: 10 }, boxWidth: 9, color: '#64748B' } } }, scales: { x: { grid: { display: false }, ticks: { color: '#94A3B8', font: { size: 10 } }, border: { display: false } }, y: { grid: { color: 'rgba(0,0,0,.05)' }, ticks: { color: '#94A3B8', font: { size: 10 }, callback: function(v) { return '$' + v; } }, border: { display: false } } } }
+      });
+    } catch(e) {}
+  }
+}
+
+// ═══ CUSTOMERS ═══
+function drawCust() {
+  var q = (el('c-sr').value || '').toLowerCase();
+  var byC = {};
+  for (var i = 0; i < DATA.length; i++) {
+    var o = DATA[i], name = o.customer;
+    if (!byC[name]) byC[name] = { orders: 0, kg: 0, rev: 0, payment: 0, closed: 0 };
+    byC[name].orders++;
+    byC[name].kg  += o.kg || 0;
+    byC[name].rev += rv(o);
+    if (o.status === '6. Payment') byC[name].payment++;
+    if (o.status === '7. Closed')  byC[name].closed++;
+  }
+  var entries = [];
+  for (var k in byC) entries.push([k, byC[k]]);
+  entries.sort(function(a, b) { return b[1].orders - a[1].orders; });
+  if (q) {
+    var tmp = [];
+    for (var i = 0; i < entries.length; i++) {
+      if (entries[i][0].toLowerCase().indexOf(q) >= 0) tmp.push(entries[i]);
+    }
+    entries = tmp;
+  }
+  el('c-ct').textContent = entries.length + ' clientes';
+  var html = '';
+  for (var i = 0; i < entries.length; i++) {
+    var name = entries[i][0], v = entries[i][1];
+    var col = gc(name), ini = gi(name);
+    var st = v.payment > 0 ? '<span class="tag a">' + v.payment + ' pend.</span>' : v.closed > 0 ? '<span class="tag g">✓ OK</span>' : '<span class="tag b">Activo</span>';
+    html += '<div class="cc"><div class="cav" style="background:' + col + '">' + ini + '</div>' +
+      '<div class="cnm">' + name + '</div>' +
+      '<div class="csb">' + v.orders + ' cargas · ' + fK(v.kg) + ' &nbsp;' + st + '</div>' +
+      '<div class="cst">' +
+        '<div class="csi"><div class="csil">Revenue</div><div class="csiv">' + fU(v.rev) + '</div></div>' +
+        '<div class="csi"><div class="csil">Cargas</div><div class="csiv">' + v.orders + '</div></div>' +
+        '<div class="csi"><div class="csil">KG</div><div class="csiv">' + fK(v.kg) + '</div></div>' +
+        '<div class="csi"><div class="csil">Cerradas</div><div class="csiv">' + v.closed + '</div></div>' +
+      '</div></div>';
+  }
+  set('c-grid', html || '<div class="emp"><div class="ei">👤</div><div class="em">Sin clientes</div></div>');
+}
+
+// ═══ INSIGHTS ═══
+function drawIns() {
+  if (!filtered.length) {
+    set('ins-w', '<div class="emp" style="grid-column:1/-1"><div class="ei">🔍</div><div class="em">Sin datos</div><div class="es">Cambia el rango</div></div>');
+    return;
+  }
+  var byC = {};
+  for (var i = 0; i < filtered.length; i++) {
+    var name = filtered[i].customer;
+    if (!byC[name]) byC[name] = { orders: 0, rev: 0 };
+    byC[name].orders++;
+    byC[name].rev += rv(filtered[i]);
+  }
+  var entries = [];
+  for (var k in byC) entries.push([k, byC[k]]);
+  entries.sort(function(a, b) { return b[1].rev - a[1].rev; });
+  var top = entries[0];
+  var r = 0, debt = 0, closed = 0, kg = 0, late = 0;
+  for (var i = 0; i < filtered.length; i++) {
+    r  += rv(filtered[i]);
+    kg += filtered[i].kg || 0;
+    if (filtered[i].status === '6. Payment') debt += rv(filtered[i]);
+    if (filtered[i].status === '7. Closed')  closed++;
+    if (filtered[i].status === '4. Late')    late++;
+  }
+  var pct = Math.round(closed / filtered.length * 100);
+  var debtPct = Math.round(debt / (r || 1) * 100);
+  set('ins-w',
+    '<div class="ic"><div class="ib g">✓ Positivo</div><div class="it">Cliente más activo: ' + (top ? top[0] : '—') + '</div><div class="id">' + (top ? top[0] + ' genera <strong>' + fU(top[1].rev) + '</strong> con ' + top[1].orders + ' carga(s).' : 'Sin datos.') + '</div></div>' +
+    '<div class="ic"><div class="ib ' + (debt > r * 0.3 ? 'r' : 'g') + '">' + (debt > r * 0.3 ? '⚠ Atención' : '✓ Bajo control') + '</div><div class="it">Cobros pendientes: ' + fU(debt) + '</div><div class="id">' + debtPct + '% del revenue sin cobrar.</div></div>' +
+    '<div class="ic"><div class="ib b">📊 Dato</div><div class="it">Tasa de cierre: ' + pct + '%</div><div class="id">' + closed + ' de ' + filtered.length + ' cargas cerradas con pago.</div></div>' +
+    '<div class="ic"><div class="ib a">💡 Insight</div><div class="it">Promedio por carga: ' + fU(Math.round(r / (filtered.length || 1))) + '</div><div class="id">Total: ' + fK(kg) + ' en ' + filtered.length + ' cargas.</div></div>' +
+    '<div class="ic"><div class="ib ' + (late > 0 ? 'r' : 'g') + '">' + (late > 0 ? '⚠ Alerta' : '✓ OK') + '</div><div class="it">Cargas atrasadas: ' + late + '</div><div class="id">' + (late > 0 ? late + ' carga(s) con status "Late".' : 'Sin cargas atrasadas.') + '</div></div>' +
+    '<div class="ic"><div class="ib b">📦 Logística</div><div class="it">KG total: ' + fK(kg) + '</div><div class="id">Promedio: ' + fK(kg / (filtered.length || 1)) + '/envío.</div></div>'
+  );
+}
+
+// ═══ SYNC NOTION ═══
+function syncNotion() {
+  var btn = el('sbtn');
+  btn.textContent = '⟳ Sincronizando...';
+  btn.style.opacity = '.6';
+  btn.style.pointerEvents = 'none';
+  el('upd').textContent = 'Consultando Notion...';
+
+  fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 4000,
+      system: 'Extrae TODAS las órdenes de PLS Orders (collection://203d07f9-4b0b-8105-9fe7-000b4bbb08ab). RESPONDE SOLO con JSON, sin markdown ni texto extra: {"orders":[{"id":"PLS-XXX","customer":"nombre","tracking":"producto","eta":"YYYY-MM-DD","pay":"YYYY-MM-DD o null","kg":0.0,"handling":0,"others":0,"status":"7. Closed"}]}',
+      messages: [{ role: 'user', content: 'Todas las órdenes de PLS Orders.' }],
+      mcp_servers: [{ type: 'url', url: 'https://mcp.notion.com/mcp', name: 'notion' }]
+    })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(d) {
+    var txt = '';
+    var content = d.content || [];
+    for (var i = 0; i < content.length; i++) {
+      if (content[i].type === 'text') txt += content[i].text;
+    }
+    var m = txt.match(/\{[\s\S]*?"orders"[\s\S]*?\}/);
+    if (!m) throw new Error('Sin JSON en respuesta');
+    var parsed = JSON.parse(m[0]);
+    if (!parsed.orders || !parsed.orders.length) throw new Error('0 órdenes recibidas');
+
+    // Reemplazar datos
+    DATA.length = 0;
+    for (var i = 0; i < parsed.orders.length; i++) {
+      var o = parsed.orders[i];
+      o.handling = +(o.handling || 0);
+      o.others   = +(o.others   || 0);
+      o.kg       = +(o.kg       || 0);
+      o.customer = o.customer || '';
+      o.tracking = o.tracking || '';
+      DATA.push(o);
+    }
+    colorMap = {}; colorIdx = 0;
+    filterAndRender();
+    el('upd').textContent = '✓ ' + DATA.length + ' órdenes sincronizadas';
+    el('lupd').textContent = 'Sync: ' + new Date().toLocaleString('es-PE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  })
+  .catch(function(err) {
+    el('upd').textContent = '⚠ Error: ' + err.message + ' — usando datos locales';
+  })
+  .finally(function() {
+    btn.textContent = '⟳ Sincronizar Notion';
+    btn.style.opacity = '';
+    btn.style.pointerEvents = '';
+  });
+}
+
+// ═══ INICIO ═══
+// Usar window.onload para garantizar que Chart.js esté disponible
+window.onload = function() {
+  filterAndRender();
+  el('upd').textContent = '✓ ' + DATA.length + ' órdenes cargadas';
+  el('lupd').textContent = 'Datos verificados: 08 Abr 2026';
+};
+</script>
+</body>
+</html>
